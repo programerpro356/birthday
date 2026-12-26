@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>عيد ميلاد سعيد يا هجورة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;900&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #09060b;
+      --surface: rgba(24, 16, 28, 0.75);
+      --surface-border: rgba(255, 105, 165, 0.35);
+      --pink-main: #ff3b8b;
+      --pink-bright: #ff77b0;
+      --pink-soft: #ffc2dc;
+      --white: #ffffff;
+      --text-muted: #d4c6d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-dark);
+      color: var(--white);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* خلفية مبهجة متحركة */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #260d20 0%, #09060b 72%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: driftOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 340px; height: 340px; background: #ff2e82; top: -80px; right: -60px; }
+    .orb-2 { width: 300px; height: 300px; background: #ff85b8; bottom: -60px; left: -80px; animation-delay: -5s; }
+    .orb-3 { width: 220px; height: 220px; background: #ffffff; opacity: 0.12; top: 45%; left: 35%; animation-duration: 16s; }
+
+    #bg-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bg-canvas { z-index: 1; }
+    #fx-canvas { z-index: 90; }
+
+    /* شريط التنقل العلوي */
+    .top-nav {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 12, 22, 0.88);
+      border: 1px solid rgba(255, 119, 176, 0.35);
+      backdrop-filter: blur(14px);
+      padding: 6px 12px;
+      border-radius: 50px;
+      box-shadow: 0 8px 30px rgba(255, 59, 139, 0.22);
+      max-width: 94vw;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-nav.visible { display: flex; animation: fadeIn 0.5s ease; }
+    .nav-step {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 30px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+    .nav-step.active {
+      background: linear-gradient(135deg, var(--pink-main), #e01e6d);
+      color: var(--white);
+      box-shadow: 0 0 15px rgba(255, 59, 139, 0.5);
+    }
+
+    /* الحاوية الرئيسية */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 80px 20px 44px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .stage.active {
+      display: flex;
+      animation: stageEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 900; line-height: 1.35; }
+    h2 { font-size: clamp(24px, 5vw, 32px); font-weight: 900; line-height: 1.35; }
+
+    .pink-glow {
+      background: linear-gradient(135deg, #ffffff 0%, #ff8fc0 50%, #ff3b8b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 59, 139, 0.5));
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-top: 8px;
+      margin-bottom: 22px;
+      max-width: 460px;
+      line-height: 1.75;
+    }
+
+    /* الأزرار */
+    .btn-primary {
+      margin-top: 26px;
+      padding: 13px 32px;
+      background: linear-gradient(135deg, var(--pink-main), #d81b6a);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 28px rgba(255, 59, 139, 0.45);
+      transition: transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.5s infinite;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-secondary {
+      margin-top: 14px;
+      padding: 10px 24px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--pink-soft);
+      border: 1px solid rgba(255, 119, 176, 0.4);
+      border-radius: 50px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ================= المرحلة 1: بصمة القلب ================= */
+    .heart-lock-wrapper {
+      position: relative;
+      width: 195px;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 22px 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .pulse-aura {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 59, 139, 0.38), transparent 70%);
+      animation: pulseAura 2s infinite ease-in-out;
+    }
+    .progress-ring {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      transform: rotate(-90deg);
+    }
+    .progress-ring circle { fill: transparent; stroke-width: 5; cx: 95; cy: 95; r: 84; }
+    .ring-bg { stroke: rgba(255, 255, 255, 0.12); }
+    .ring-fill {
+      stroke: url(#ringGrad);
+      stroke-linecap: round;
+      stroke-dasharray: 528;
+      stroke-dashoffset: 528;
+      filter: drop-shadow(0 0 10px var(--pink-main));
+    }
+    .heart-btn {
+      width: 108px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: heartbeat 1.4s infinite ease-in-out;
+      transition: transform 0.25s;
+      filter: drop-shadow(0 0 22px rgba(255, 59, 139, 0.65));
+    }
+    .heart-lock-wrapper.holding .heart-btn { animation: none; transform: scale(1.2); }
+    .hold-pill {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--pink-soft);
+      background: rgba(255, 59, 139, 0.14);
+      padding: 9px 22px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 119, 176, 0.35);
+    }
+
+    /* ================= المرحلة 2: محطة الأغاني (4 أغاني) ================= */
+    .music-stage-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      backdrop-filter: blur(16px);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 35px rgba(255, 59, 139, 0.18);
+    }
+    .turntable-box {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vinyl-record {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #ffffff 0 7%, #ff3b8b 8% 24%, #141016 25% 27%,
+        repeating-radial-gradient(circle, #18131b 0 4px, #241c29 4px 6px));
+      border: 3px solid rgba(255, 119, 176, 0.55);
+      box-shadow: 0 0 30px rgba(255, 59, 139, 0.35);
+    }
+    .vinyl-record.spinning { animation: spin 4s linear infinite; }
+    .tonearm {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 54px;
+      height: 82px;
+      transform-origin: 42px 14px;
+      transform: rotate(-28deg);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+    .tonearm.engaged { transform: rotate(4deg); }
+
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 22px;
+      margin-bottom: 10px;
+    }
+    .eq-bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 4px;
+      background: linear-gradient(to top, var(--pink-main), var(--white));
+    }
+    .equalizer.active .eq-bar { animation: eqDance 0.7s infinite ease-in-out alternate; }
+    .equalizer.active .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .equalizer.active .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .equalizer.active .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+    .equalizer.active .eq-bar:nth-child(5) { animation-delay: 0.25s; }
+
+    .now-playing-title { font-size: 18px; font-weight: 900; color: var(--white); margin-bottom: 4px; }
+    .now-playing-sub { font-size: 13px; color: var(--pink-soft); margin-bottom: 14px; }
+
+    .audio-progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .audio-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink-main), var(--pink-soft));
+      border-radius: 10px;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+    .ctrl-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .ctrl-btn:hover { background: rgba(255, 59, 139, 0.25); }
+    .ctrl-play {
+      width: 58px;
+      height: 58px;
+      background: linear-gradient(135deg, var(--pink-main), #e01e6d);
+      border: none;
+      box-shadow: 0 0 24px rgba(255, 59, 139, 0.6);
+    }
+    .ctrl-btn:active { transform: scale(0.92); }
+
+    .playlist-items { display: flex; flex-direction: column; gap: 8px; text-align: right; }
+    .track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .track-row.selected {
+      background: rgba(255, 59, 139, 0.18);
+      border-color: rgba(255, 119, 176, 0.55);
+    }
+    .track-row-name { font-size: 14px; font-weight: 700; color: var(--white); }
+    .track-row-num { font-size: 12px; color: var(--pink-soft); font-weight: 700; }
+
+    /* ================= المرحلة 3: عرض الصور واحدة بواحدة ================= */
+    .photo-counter-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pink-soft);
+      background: rgba(255, 59, 139, 0.15);
+      border: 1px solid rgba(255, 119, 176, 0.3);
+      padding: 5px 16px;
+      border-radius: 30px;
+      margin-bottom: 14px;
+    }
+    .photo-showcase {
+      width: 100%;
+      max-width: 380px;
+      position: relative;
+      touch-action: pan-y;
+    }
+    .photo-card-frame {
+      background: linear-gradient(160deg, rgba(255,255,255,0.98), rgba(255, 232, 242, 0.96));
+      padding: 11px 11px 22px;
+      border-radius: 22px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 59, 139, 0.35);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .photo-card-frame.switching { opacity: 0; transform: scale(0.93) translateY(8px); }
+    .photo-img-box {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #161019;
+      position: relative;
+    }
+    .photo-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .beauty-word-wrap {
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+    }
+    .beauty-word {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: 32px;
+      color: #c2185b;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      animation: wordPop 0.5s ease;
+    }
+    .beauty-line {
+      width: 56px;
+      height: 3px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, transparent, #ff3b8b, transparent);
+    }
+
+    .photo-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .photo-arrow-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--white);
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s;
+    }
+    .photo-arrow-btn:hover { background: rgba(255, 59, 139, 0.22); border-color: var(--pink-main); }
+    .photo-arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .photo-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+    .p-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .p-dot.active {
+      width: 24px;
+      border-radius: 10px;
+      background: var(--pink-main);
+      box-shadow: 0 0 10px var(--pink-main);
+    }
+
+    /* ================= المرحلة 4: التورتة ================= */
+    .cake-stage-box {
+      position: relative;
+      width: 290px;
+      margin: 10px auto 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .candles-row { display: flex; gap: 22px; z-index: 5; margin-bottom: -10px; }
+    .candle {
+      width: 14px;
+      height: 54px;
+      background: repeating-linear-gradient(135deg, #ffffff 0 5px, #ff69a8 5px 10px);
+      border-radius: 5px 5px 0 0;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+    }
+    .flame {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 28px;
+      background: radial-gradient(circle at 50% 70%, #ffffff 10%, #ffd166 48%, #ff3b8b 95%);
+      border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+      box-shadow: 0 0 20px #ffd166, 0 0 36px #ff3b8b;
+      animation: flicker 0.25s infinite alternate;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .candle.out .flame { opacity: 0; transform: translateX(-50%) scale(0); }
+    .smoke {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .candle.out .smoke { animation: smokeUp 1.1s ease-out forwards; }
+    .cake-svg-wrap { width: 270px; filter: drop-shadow(0 18px 35px rgba(255, 59, 139, 0.3)); }
+    .mic-status { font-size: 13px; color: var(--pink-soft); margin-top: 10px; min-height: 20px; font-weight: 600; }
+
+    /* ================= المرحلة 5: صندوق الرسالة ================= */
+    .gift-svg-btn {
+      width: 155px;
+      height: 155px;
+      margin: 22px auto;
+      cursor: pointer;
+      animation: wobble 2s infinite ease-in-out;
+      filter: drop-shadow(0 0 30px rgba(255, 59, 139, 0.55));
+      transition: transform 0.3s;
+    }
+    .gift-svg-btn:hover { transform: scale(1.08); }
+
+    .final-letter-card {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1.5px solid rgba(255, 105, 165, 0.55);
+      border-radius: 26px;
+      padding: 32px 24px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 45px rgba(255, 59, 139, 0.25);
+    }
+    .final-letter-card.open { display: block; animation: stageEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .letter-divider {
+      width: 110px;
+      height: 2px;
+      margin: 14px auto 20px;
+      background: linear-gradient(90deg, transparent, var(--pink-main), #ffffff, var(--pink-main), transparent);
+    }
+    .letter-body { font-family: 'Amiri', serif; font-size: 22px; line-height: 2; color: var(--white); white-space: pre-line; margin-bottom: 18px; }
+    .letter-sign { font-size: 16px; font-weight: 900; color: var(--pink-bright); }
+
+    /* Keyframes */
+    @keyframes driftOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(35px, 40px) scale(1.18); } }
+    @keyframes stageEnter { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes eqDance { 0% { height: 5px; } 100% { height: 22px; } }
+    @keyframes heartbeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.11); } 45% { transform: scale(0.98); } 65% { transform: scale(1.07); } }
+    @keyframes pulseAura { 0%, 100% { transform: scale(0.92); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 0.9; } }
+    @keyframes shimmer { 0% { left: -100%; } 35%, 100% { left: 150%; } }
+    @keyframes wordPop { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes flicker { 0% { transform: translateX(-50%) scale(1) rotate(-2deg); } 100% { transform: translateX(-50%) scale(1.08) rotate(3deg); } }
+    @keyframes smokeUp { 0% { opacity: 0.85; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(3); } }
+    @keyframes wobble { 0%, 100% { transform: rotate(0deg) scale(1); } 20% { transform: rotate(-5deg) scale(1.04); } 40% { transform: rotate(5deg) scale(1.04); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(3deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- الخلفية المبهجة -->
+  <div class="aurora-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- شريط التنقل -->
+  <nav class="top-nav" id="top-nav">
+    <button class="nav-step active" data-stage="2">الأغاني</button>
+    <button class="nav-step" data-stage="3">الصور</button>
+    <button class="nav-step" data-stage="4">التورتة</button>
+    <button class="nav-step" data-stage="5">الرسالة</button>
+  </nav>
+
+  <!-- ==================== المرحلة 1: بصمة القلب ==================== -->
+  <section class="stage active" id="stage-1">
+    <h1>أهلاً يا <span class="pink-glow" id="hero-name">هجورة</span></h1>
+    <p class="subtitle">كل تفصيلة هنا اتعملت عشان تفرح قلبك في يوم ميلادك.. جاهزة تبدأي المفاجأة؟</p>
+
+    <div class="heart-lock-wrapper" id="heart-lock">
+      <div class="pulse-aura"></div>
+      <svg class="progress-ring" viewBox="0 0 190 190">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="50%" stop-color="#ff77b0" />
+            <stop offset="100%" stop-color="#ff3b8b" />
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg"></circle>
+        <circle class="ring-fill" id="ring-fill"></circle>
+      </svg>
+      <div class="heart-btn">
+        <svg viewBox="0 0 24 24" width="96" height="96">
+          <defs>
+            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff99c4" />
+              <stop offset="55%" stop-color="#ff3b8b" />
+              <stop offset="100%" stop-color="#c2185b" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#heartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="hold-pill" id="hold-hint">خليكي دايسة على القلب 3 ثواني عشان نبدأ</div>
+  </section>
+
+  <!-- ==================== المرحلة 2: محطة الأغاني ==================== -->
+  <section class="stage" id="stage-2">
+    <h2>اختاري أغنيتك <span class="pink-glow">واسمعي براحتك</span></h2>
+    <p class="subtitle">قلبي بين الـ 4 أغاني وشغلي اللي تحبيها، وبعدها كملي باقي المفاجأة</p>
+
+    <div class="music-stage-card">
+      <div class="turntable-box">
+        <div class="vinyl-record" id="vinyl-record"></div>
+        <svg class="tonearm" id="tonearm" viewBox="0 0 60 90">
+          <circle cx="44" cy="14" r="9" fill="#ffffff" stroke="#ff3b8b" stroke-width="2"/>
+          <path d="M44 14 L26 62 L18 76" stroke="#ffc2dc" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <rect x="12" y="72" width="10" height="14" rx="2" transform="rotate(24 17 79)" fill="#ff3b8b"/>
+        </svg>
+      </div>
+
+      <div class="equalizer" id="equalizer">
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+      </div>
+
+      <div class="now-playing-title" id="now-playing-title">اختاري أغنية</div>
+      <div class="now-playing-sub" id="now-playing-sub">اضغطي تشغيل عشان تسمعي</div>
+
+      <div class="audio-progress-wrap" id="audio-progress-wrap">
+        <div class="audio-progress-bar" id="audio-progress-bar"></div>
+      </div>
+
+      <div class="player-controls">
+        <button class="ctrl-btn" id="prev-song-btn" aria-label="الأغنية السابقة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18V6h2v12H6zm3.5-6L18 6v12l-8.5-6z"/></svg>
+        </button>
+        <button class="ctrl-btn ctrl-play" id="main-play-btn" aria-label="تشغيل أو إيقاف">
+          <svg id="play-icon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="pause-icon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button class="ctrl-btn" id="next-song-btn" aria-label="الأغنية التالية">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2V6zm-3.5 6L4 18V6l8.5 6z"/></svg>
+        </button>
+      </div>
+
+      <div class="playlist-items" id="playlist-items"></div>
+    </div>
+
+    <button class="btn-primary" id="to-stage-3">
+      <span>يلا نشوف صورك الحلوة</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    </button>
+  </section>
+
+  <!-- ==================== المرحلة 3: عرض الصور واحدة بواحدة ================= -->
+  <section class="stage" id="stage-3">
+    <h2>أجمل لحظاتك يا <span class="pink-glow">هجورة</span></h2>
+    <p class="subtitle">اتفرجي على كل صورة براحتك، وقلبي بينهم واحدة ورا التانية</p>
+
+    <div class="photo-counter-pill" id="photo-counter">صورة 1 من 10</div>
+
+    <div class="photo-showcase" id="photo-showcase">
+      <div class="photo-card-frame" id="photo-card-frame">
+        <div class="photo-img-box">
+          <img id="active-photo-img" src="" alt="هجورة" />
+        </div>
+        <div class="beauty-word-wrap">
+          <div class="beauty-word" id="beauty-word">Gorgeous</div>
+          <div class="beauty-line"></div>
+        </div>
+      </div>
+
+      <div class="photo-nav-row">
+        <button class="photo-arrow-btn" id="prev-photo-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          <span>السابقة</span>
+        </button>
+        <button class="photo-arrow-btn" id="next-photo-btn">
+          <span>التالية</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="photo-dots" id="photo-dots"></div>
+    </div>
+
+    <button class="btn-primary" id="to-stage-4">
+      <span>يلا نطفي شمع عيد ميلادك</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    </button>
+  </section>
+
+  <!-- ==================== المرحلة 4: التورتة والاحتفال ==================== -->
+  <section class="stage" id="stage-4">
+    <h2>اتمني أمنية واطفي <span class="pink-glow">الشمع</span></h2>
+    <p class="subtitle" id="cake-subtitle">دوسي على كل شمعة بإيدك أو شغلي المايك وانفخي في الموبايل</p>
+
+    <div class="cake-stage-box">
+      <div class="candles-row" id="candles-row">
+        <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+        <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+        <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+        <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+      </div>
+
+      <svg class="cake-svg-wrap" viewBox="0 0 280 200">
+        <defs>
+          <linearGradient id="cakeTopGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff69a8"/>
+            <stop offset="100%" stop-color="#d81b6a"/>
+          </linearGradient>
+          <linearGradient id="cakeBotGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#221726"/>
+            <stop offset="100%" stop-color="#120c15"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="140" cy="182" rx="130" ry="12" fill="#ffffff" opacity="0.9"/>
+        <ellipse cx="140" cy="179" rx="122" ry="9" fill="#ffc2dc"/>
+        <rect x="36" y="102" width="208" height="76" rx="14" fill="url(#cakeBotGrad)" stroke="#ff3b8b" stroke-width="2.5"/>
+        <path d="M36 112 Q52 128 68 112 Q84 128 100 112 Q116 128 132 112 Q148 128 164 112 Q180 128 196 112 Q212 128 228 112 L244 112 L244 102 L36 102 Z" fill="#ff77b0"/>
+        <text x="140" y="154" text-anchor="middle" fill="#ffffff" font-family="Amiri, serif" font-size="28" font-weight="bold">هجورة</text>
+        <rect x="65" y="46" width="150" height="58" rx="12" fill="url(#cakeTopGrad)"/>
+        <path d="M65 56 Q80 72 95 56 Q110 74 125 56 Q140 72 155 56 Q170 74 185 56 Q200 72 215 56 L215 46 L65 46 Z" fill="#ffffff"/>
+        <circle cx="80" cy="96" r="3.5" fill="#ffffff"/>
+        <circle cx="100" cy="96" r="3.5" fill="#ffffff"/>
+        <circle cx="120" cy="96" r="3.5" fill="#ffffff"/>
+        <circle cx="140" cy="96" r="3.5" fill="#ffffff"/>
+        <circle cx="160" cy="96" r="3.5" fill="#ffffff"/>
+        <circle cx="180" cy="96" r="3.5" fill="#ffffff"/>
+        <circle cx="200" cy="96" r="3.5" fill="#ffffff"/>
+      </svg>
+    </div>
+
+    <button class="btn-secondary" id="mic-blow-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+      <span>شغلي المايك وانفخي في الشمع</span>
+    </button>
+    <div class="mic-status" id="mic-status"></div>
+
+    <button class="btn-primary" id="to-stage-5" style="display: none;">
+      <span>افتحي الرسالة الأخيرة</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    </button>
+  </section>
+
+  <!-- ==================== المرحلة 5: صندوق الرسالة ==================== -->
+  <section class="stage" id="stage-5">
+    <div id="gift-intro">
+      <h2>آخر محطة يا <span class="pink-glow">هجورة</span></h2>
+      <p class="subtitle">دوسي على الصندوق عشان تشوفي كلامي ليكي</p>
+
+      <div class="gift-svg-btn" id="open-gift-btn">
+        <svg viewBox="0 0 160 160" width="155" height="155">
+          <defs>
+            <linearGradient id="boxGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff4d97"/>
+              <stop offset="100%" stop-color="#b81459"/>
+            </linearGradient>
+          </defs>
+          <rect x="28" y="64" width="104" height="76" rx="10" fill="url(#boxGrad)" stroke="#ffffff" stroke-width="2"/>
+          <rect x="70" y="64" width="20" height="76" fill="#ffffff" opacity="0.92"/>
+          <rect x="20" y="42" width="120" height="26" rx="8" fill="#18101c" stroke="#ff77b0" stroke-width="2.5"/>
+          <rect x="70" y="42" width="20" height="26" fill="#ff3b8b"/>
+          <path d="M80 42 C56 16, 36 28, 56 42 Z" fill="#ffffff"/>
+          <path d="M80 42 C104 16, 124 28, 104 42 Z" fill="#ffffff"/>
+          <circle cx="80" cy="42" r="7" fill="#ff3b8b" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="final-letter-card" id="final-letter-card">
+      <h2 class="pink-glow" id="letter-title">كل سنة وإنتي أجمل حاجة في حياتي</h2>
+      <div class="letter-divider"></div>
+      <div class="letter-body" id="letter-body"></div>
+      <div class="letter-sign" id="letter-sign">بحبك دايماً</div>
+      <button class="btn-secondary" style="margin-top: 22px;" onclick="location.reload()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        <span>إعادة الرحلة من الأول</span>
+      </button>
+    </div>
+  </section>
+
+  <script>
+    /* =====================================================================
+       إعدادات الموقع (مظبوطة على الـ 10 صور والـ 4 أغاني والوصف الإنجليزي)
+       ===================================================================== */
+    const CONFIG = {
+      name: "هجورة",
+
+      // قائمة الـ 4 أغاني (في فولدر songs)
+      songs: [
+        { title: "الأغنية الأولى",  src: "songs/song1.mp3", alt: "songs/1.mp3" },
+        { title: "الأغنية الثانية", src: "songs/song2.mp3", alt: "songs/2.mp3" },
+        { title: "الأغنية الثالثة", src: "songs/song3.mp3", alt: "songs/3.mp3" },
+        { title: "الأغنية الرابعة", src: "songs/song4.mp3", alt: "songs/4.mp3" }
+      ],
+
+      // الـ 10 صور بنفس أسمائهم في الفولدر (1.jpg لحد 10.jpg) + كلمة وصف إنجليزي تحت كل صورة
+      photos: [
+        { base: "1",  word: "Gorgeous" },
+        { base: "2",  word: "Stunning" },
+        { base: "3",  word: "Radiant" },
+        { base: "4",  word: "Enchanting" },
+        { base: "5",  word: "Breathtaking" },
+        { base: "6",  word: "Angelic" },
+        { base: "7",  word: "Mesmerizing" },
+        { base: "8",  word: "Elegant" },
+        { base: "9",  word: "Flawless" },
+        { base: "10", word: "Timeless" }
+      ],
+
+      // نص الرسالة الأخيرة
+      finalLetterTitle: "كل سنة وانتي الحياة والحب والعمر يا اغلي ما ليا",
+      finalLetterBody:
+`مش حبيبتي بس لا حياتي كلها ..
+النهاردة مش يوم عادي، ده اليوم اللي الدنيا نورت فيه بوجود الاجمل علي الاطلاق.
+بتمنالك سنة جديدة كلها فرحة ونجاح وضحكة مبتفارقش وشك القمر ده أبداً (بسبب اني موجود طبعاً).
+عند وعدي هفضل دايماً جنبك و قارفك، (أسعدك وأحققلك كل اللي بتحلمي بيه) اختياري.
+كل سنة وإنتي الاطيب و الاجمل والاحن و(كلام كتير مش هيخلص) يا أجمل هجورة في الدنيا و الكوكب ده والكواكب المجاورة.`,
+      finalSignature: "بحبك قد الكون"
+    };
+
+    /* =====================================================================
+       البرمجة والتفاعلات
+       ===================================================================== */
+
+    document.getElementById("hero-name").textContent = CONFIG.name;
+    document.getElementById("letter-title").textContent = CONFIG.finalLetterTitle;
+    document.getElementById("letter-body").textContent = CONFIG.finalLetterBody;
+    document.getElementById("letter-sign").textContent = CONFIG.finalSignature;
+
+    function getFallbackSVG(word) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='480'>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#2a1122'/><stop offset='100%' stop-color='#0d0810'/></linearGradient></defs>
+        <rect width='360' height='480' fill='url(#g)'/>
+        <path transform='translate(148,165) scale(2.7)' fill='#ff3b8b' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/>
+        <text x='50%' y='66%' font-family='Playfair Display,serif' font-style='italic' font-size='28' font-weight='bold' text-anchor='middle' fill='#ffc2dc'>${word}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // ---------------------------------------------------
+    // 1. النجوم والألعاب النارية والبالونات
+    // ---------------------------------------------------
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+
+    let stars = [];
+    let fxParticles = [];
+    let balloons = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = fxCanvas.width = window.innerWidth;
+      bgCanvas.height = fxCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.025 + 0.008,
+        pink: Math.random() > 0.55
+      }));
+    }
+    resizeCanvases();
+    window.addEventListener("resize", resizeCanvases);
+
+    function spawnBurst(x, y, count = 55) {
+      const colors = ["#ff3b8b", "#ff85b8", "#ffffff", "#ffc2dc"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6.5 + 2;
+        fxParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          size: Math.random() * 4.5 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          decay: Math.random() * 0.018 + 0.012,
+          gravity: 0.11
+        });
+      }
+    }
+
+    function spawnCelebrationConfetti() {
+      const colors = ["#ff3b8b", "#ff77b0", "#ffffff", "#ffc2dc"];
+      for (let i = 0; i < 110; i++) {
+        fxParticles.push({
+          x: Math.random() * fxCanvas.width,
+          y: -15,
+          vx: (Math.random() - 0.5) * 5.5,
+          vy: Math.random() * 4.5 + 2.5,
+          size: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          decay: 0.0055,
+          gravity: 0.045
+        });
+      }
+    }
+
+    function spawnBalloons(count = 14) {
+      const colors = ["#ff3b8b", "#ff77b0", "#ffffff", "#ffc2dc"];
+      for (let i = 0; i < count; i++) {
+        balloons.push({
+          x: Math.random() * fxCanvas.width,
+          y: fxCanvas.height + 40 + Math.random() * 140,
+          rx: 14 + Math.random() * 8,
+          ry: 18 + Math.random() * 10,
+          vy: -(Math.random() * 1.8 + 1.4),
+          sway: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (Math.random() > 0.55) return;
+      fxParticles.push({
+        x: e.clientX,
+        y: e.clientY,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: -Math.random() * 1.4 - 0.4,
+        size: Math.random() * 2.8 + 1.2,
+        color: Math.random() > 0.5 ? "#ff3b8b" : "#ffc2dc",
+        life: 1,
+        decay: 0.045,
+        gravity: 0
+      });
+    });
+
+    function animateCanvases() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (const s of stars) {
+        s.phase += s.speed;
+        const a = (Math.sin(s.phase) + 1) / 2;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = s.pink ? `rgba(255, 119, 176, ${a * 0.9})` : `rgba(255, 255, 255, ${a * 0.8})`;
+        bgCtx.fill();
+      }
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      balloons = balloons.filter(b => b.y > -80);
+      for (const b of balloons) {
+        b.y += b.vy;
+        b.sway += 0.03;
+        const bx = b.x + Math.sin(b.sway) * 12;
+
+        fxCtx.beginPath();
+        fxCtx.moveTo(bx, b.y + b.ry);
+        fxCtx.quadraticCurveTo(bx - 6, b.y + b.ry + 18, bx + 4, b.y + b.ry + 36);
+        fxCtx.strokeStyle = "rgba(255,255,255,0.45)";
+        fxCtx.lineWidth = 1.2;
+        fxCtx.stroke();
+
+        fxCtx.beginPath();
+        fxCtx.ellipse(bx, b.y, b.rx, b.ry, 0, 0, Math.PI * 2);
+        fxCtx.fillStyle = b.color;
+        fxCtx.globalAlpha = 0.82;
+        fxCtx.fill();
+
+        fxCtx.beginPath();
+        fxCtx.ellipse(bx - b.rx * 0.35, b.y - b.ry * 0.35, b.rx * 0.2, b.ry * 0.25, -0.4, 0, Math.PI * 2);
+        fxCtx.fillStyle = "#ffffff";
+        fxCtx.globalAlpha = 0.5;
+        fxCtx.fill();
+        fxCtx.globalAlpha = 1;
+      }
+
+      fxParticles = fxParticles.filter(p => p.life > 0);
+      for (const p of fxParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.life -= p.decay;
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+
+      requestAnimationFrame(animateCanvases);
+    }
+    animateCanvases();
+
+    function goToStage(num) {
+      document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+      document.getElementById(`stage-${num}`).classList.add("active");
+      document.querySelectorAll(".nav-step").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.stage) === num);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-step").forEach(btn => {
+      btn.addEventListener("click", () => goToStage(Number(btn.dataset.stage)));
+    });
+
+    // ---------------------------------------------------
+    // 2. المرحلة 1: بصمة القلب
+    // ---------------------------------------------------
+    const heartLock = document.getElementById("heart-lock");
+    const ringFill = document.getElementById("ring-fill");
+    const holdHint = document.getElementById("hold-hint");
+    const TOTAL_DASH = 528;
+    let holdStart = null;
+    let holdRAF = null;
+    let unlocked = false;
+
+    function updateHold() {
+      if (!holdStart || unlocked) return;
+      const elapsed = Date.now() - holdStart;
+      const progress = Math.min(1, elapsed / 2300);
+      ringFill.style.strokeDashoffset = TOTAL_DASH * (1 - progress);
+
+      if (progress >= 1) {
+        unlocked = true;
+        heartLock.classList.remove("holding");
+        const rect = heartLock.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 80);
+        spawnBalloons(12);
+        document.getElementById("top-nav").classList.add("visible");
+        setTimeout(() => goToStage(2), 750);
+        return;
+      }
+      holdRAF = requestAnimationFrame(updateHold);
+    }
+
+    heartLock.addEventListener("pointerdown", (e) => {
+      if (unlocked) return;
+      e.preventDefault();
+      holdStart = Date.now();
+      heartLock.classList.add("holding");
+      holdHint.textContent = "أيوة كده.. خليكي دايسة";
+      holdRAF = requestAnimationFrame(updateHold);
+    });
+
+    function cancelHold() {
+      if (unlocked) return;
+      holdStart = null;
+      cancelAnimationFrame(holdRAF);
+      heartLock.classList.remove("holding");
+      ringFill.style.strokeDashoffset = TOTAL_DASH;
+      holdHint.textContent = "خليكي دايسة على القلب 3 ثواني عشان نبدأ";
+    }
+    heartLock.addEventListener("pointerup", cancelHold);
+    heartLock.addEventListener("pointerleave", cancelHold);
+    heartLock.addEventListener("pointercancel", cancelHold);
+    heartLock.oncontextmenu = () => false;
+
+    // ---------------------------------------------------
+    // 3. المرحلة 2: محطة الأغاني (4 أغاني)
+    // ---------------------------------------------------
+    const audio = new Audio();
+    audio.loop = true;
+    let currentSongIdx = 0;
+    let isPlaying = false;
+    let triedAltSong = false;
+
+    const vinylRecord = document.getElementById("vinyl-record");
+    const tonearm = document.getElementById("tonearm");
+    const equalizer = document.getElementById("equalizer");
+    const nowTitle = document.getElementById("now-playing-title");
+    const nowSub = document.getElementById("now-playing-sub");
+    const playIcon = document.getElementById("play-icon");
+    const pauseIcon = document.getElementById("pause-icon");
+    const progressBar = document.getElementById("audio-progress-bar");
+    const playlistBox = document.getElementById("playlist-items");
+
+    function updatePlayerUI() {
+      vinylRecord.classList.toggle("spinning", isPlaying);
+      tonearm.classList.toggle("engaged", isPlaying);
+      equalizer.classList.toggle("active", isPlaying);
+      playIcon.style.display = isPlaying ? "none" : "block";
+      pauseIcon.style.display = isPlaying ? "block" : "none";
+
+      document.querySelectorAll(".track-row").forEach((row, idx) => {
+        row.classList.toggle("selected", idx === currentSongIdx);
+      });
+    }
+
+    function selectSong(idx, autoPlay = true) {
+      currentSongIdx = (idx + CONFIG.songs.length) % CONFIG.songs.length;
+      const song = CONFIG.songs[currentSongIdx];
+      nowTitle.textContent = song.title;
+      triedAltSong = false;
+
+      if (audio.src !== new URL(song.src, location.href).href) {
+        audio.src = song.src;
+      }
+
+      if (autoPlay) {
+        audio.play().then(() => {
+          isPlaying = true;
+          nowSub.textContent = "شغالة دلوقتي";
+          updatePlayerUI();
+        }).catch(() => {
+          // محاولة الاسم البديل لو متسمية 1.mp3 .. 4.mp3
+          if (!triedAltSong && song.alt) {
+            triedAltSong = true;
+            audio.src = song.alt;
+            audio.play().then(() => {
+              isPlaying = true;
+              nowSub.textContent = "شغالة دلوقتي";
+              updatePlayerUI();
+            }).catch(() => {
+              isPlaying = false;
+              nowSub.textContent = "تأكدي من اسم ملف الأغنية في فولدر songs";
+              updatePlayerUI();
+            });
+          }
+        });
+      } else {
+        updatePlayerUI();
+      }
+    }
+
+    CONFIG.songs.forEach((song, idx) => {
+      const row = document.createElement("div");
+      row.className = "track-row" + (idx === 0 ? " selected" : "");
+      row.innerHTML = `
+        <span class="track-row-name">${song.title}</span>
+        <span class="track-row-num">0${idx + 1}</span>
+      `;
+      row.addEventListener("click", () => selectSong(idx, true));
+      playlistBox.appendChild(row);
+    });
+    nowTitle.textContent = CONFIG.songs[0].title;
+
+    document.getElementById("main-play-btn").addEventListener("click", () => {
+      if (!audio.src) {
+        selectSong(currentSongIdx, true);
+        return;
+      }
+      if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+        nowSub.textContent = "متوقفة مؤقتاً";
+        updatePlayerUI();
+      } else {
+        audio.play().then(() => {
+          isPlaying = true;
+          nowSub.textContent = "شغالة دلوقتي";
+          updatePlayerUI();
+        }).catch(() => {
+          selectSong(currentSongIdx, true);
+        });
+      }
+    });
+
+    document.getElementById("next-song-btn").addEventListener("click", () => selectSong(currentSongIdx + 1, true));
+    document.getElementById("prev-song-btn").addEventListener("click", () => selectSong(currentSongIdx - 1, true));
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) {
+        progressBar.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+      }
+    });
+    document.getElementById("audio-progress-wrap").addEventListener("click", (e) => {
+      if (!audio.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      audio.currentTime = ratio * audio.duration;
+    });
+
+    document.getElementById("to-stage-3").addEventListener("click", () => goToStage(3));
+
+    // ---------------------------------------------------
+    // 4. المرحلة 3: عرض الـ 10 صور واحدة بواحدة + وصف إنجليزي
+    // ---------------------------------------------------
+    let currentPhotoIdx = 0;
+    const photoFrame = document.getElementById("photo-card-frame");
+    const activePhotoImg = document.getElementById("active-photo-img");
+    const beautyWordEl = document.getElementById("beauty-word");
+    const photoCounterEl = document.getElementById("photo-counter");
+    const prevPhotoBtn = document.getElementById("prev-photo-btn");
+    const nextPhotoBtn = document.getElementById("next-photo-btn");
+    const photoDotsEl = document.getElementById("photo-dots");
+
+    CONFIG.photos.forEach((_, idx) => {
+      const dot = document.createElement("div");
+      dot.className = "p-dot" + (idx === 0 ? " active" : "");
+      dot.addEventListener("click", () => showPhoto(idx));
+      photoDotsEl.appendChild(dot);
+    });
+
+    function loadSmartImage(imgEl, baseName, word) {
+      const candidates = [
+        `photos/${baseName}.jpg`,
+        `photos/${baseName}.jpg.jpg`,
+        `photos/${baseName}.jpeg`,
+        `photos/${baseName}.png`,
+        `photos/${baseName}.JPG`
+      ];
+      let attempt = 0;
+      imgEl.onerror = function() {
+        attempt++;
+        if (attempt < candidates.length) {
+          imgEl.src = candidates[attempt];
+        } else {
+          imgEl.onerror = null;
+          imgEl.src = getFallbackSVG(word);
+        }
+      };
+      imgEl.src = candidates[0];
+    }
+
+    function showPhoto(index) {
+      if (index < 0 || index >= CONFIG.photos.length) return;
+      currentPhotoIdx = index;
+      const item = CONFIG.photos[index];
+
+      photoFrame.classList.add("switching");
+      setTimeout(() => {
+        loadSmartImage(activePhotoImg, item.base, item.word);
+
+        beautyWordEl.style.animation = "none";
+        beautyWordEl.offsetHeight;
+        beautyWordEl.style.animation = null;
+        beautyWordEl.textContent = item.word;
+
+        photoCounterEl.textContent = `صورة ${index + 1} من ${CONFIG.photos.length}`;
+        prevPhotoBtn.disabled = index === 0;
+        nextPhotoBtn.disabled = index === CONFIG.photos.length - 1;
+
+        document.querySelectorAll(".p-dot").forEach((d, i) => {
+          d.classList.toggle("active", i === index);
+        });
+
+        photoFrame.classList.remove("switching");
+      }, 220);
+    }
+
+    prevPhotoBtn.addEventListener("click", () => showPhoto(currentPhotoIdx - 1));
+    nextPhotoBtn.addEventListener("click", () => showPhoto(currentPhotoIdx + 1));
+
+    let touchStartX = 0;
+    const showcase = document.getElementById("photo-showcase");
+    showcase.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    showcase.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) showPhoto(currentPhotoIdx + 1);
+        else showPhoto(currentPhotoIdx - 1);
+      }
+    }, { passive: true });
+
+    showPhoto(0);
+
+    document.getElementById("to-stage-4").addEventListener("click", () => goToStage(4));
+
+    // ---------------------------------------------------
+    // 5. المرحلة 4: التورتة والنفخ في المايك
+    // ---------------------------------------------------
+    const candles = document.querySelectorAll(".candle");
+    let blownCount = 0;
+    let micStream = null;
+    let audioCtx = null;
+
+    function extinguishCandle(candleEl) {
+      if (candleEl.classList.contains("out")) return;
+      candleEl.classList.add("out");
+      blownCount++;
+      if (blownCount === candles.length) {
+        onAllCandlesOut();
+      }
+    }
+
+    function onAllCandlesOut() {
+      spawnCelebrationConfetti();
+      spawnBalloons(18);
+      setTimeout(spawnCelebrationConfetti, 650);
+
+      document.getElementById("cake-subtitle").innerHTML = "كل سنة وإنتي طيبة يا <span class='pink-glow'>" + CONFIG.name + "</span>";
+      document.getElementById("mic-blow-btn").style.display = "none";
+      document.getElementById("mic-status").textContent = "أمنيتك تتحقق بالخير والسعادة دايماً";
+      document.getElementById("to-stage-5").style.display = "inline-flex";
+
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+    }
+
+    candles.forEach(c => {
+      c.addEventListener("click", () => extinguishCandle(c));
+      c.addEventListener("pointerenter", (e) => {
+        if (e.buttons > 0) extinguishCandle(c);
+      });
+    });
+
+    document.getElementById("mic-blow-btn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("mic-status");
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        statusEl.textContent = "المايك شغال.. انفخي جامد في الموبايل";
+
+        function detectBlow() {
+          if (blownCount >= candles.length || !micStream) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < 30; i++) sum += dataArray[i];
+          if (sum / 30 > 85) {
+            candles.forEach((c, idx) => {
+              setTimeout(() => extinguishCandle(c), idx * 140);
+            });
+            return;
+          }
+          requestAnimationFrame(detectBlow);
+        }
+        detectBlow();
+      } catch (err) {
+        statusEl.textContent = "المايك مقفول، تقدري تطفي الشمع بصباعك";
+      }
+    });
+
+    document.getElementById("to-stage-5").addEventListener("click", () => goToStage(5));
+
+    // ---------------------------------------------------
+    // 6. المرحلة 5: صندوق الرسالة
+    // ---------------------------------------------------
+    document.getElementById("open-gift-btn").addEventListener("click", () => {
+      document.getElementById("gift-intro").style.display = "none";
+      document.getElementById("final-letter-card").classList.add("open");
+      spawnCelebrationConfetti();
+      spawnBalloons(16);
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 85);
+    });
+  </script>
+</body>
+</html>
